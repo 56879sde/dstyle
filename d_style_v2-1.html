@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D STYLE — Streetwear</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f5f5;color:#111}
+header{height:70px;background:#111;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:10}
+.logo{font-size:27px;font-weight:900;letter-spacing:3px}.actions{display:flex;gap:8px}.iconbtn{border:0;background:#fff;color:#111;border-radius:20px;padding:9px 14px;cursor:pointer;font-weight:bold}
+.hero{background:#181818;color:white;text-align:center;padding:65px 5%}.hero h1{font-size:50px;margin:0 0 10px}.hero p{color:#ccc;font-size:18px}
+.controls{padding:24px 5%;display:flex;gap:10px;flex-wrap:wrap}.controls input,.controls select{padding:12px 14px;border:1px solid #ccc;border-radius:9px;background:white}
+.grid{padding:0 5% 45px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.card{background:white;border-radius:15px;overflow:hidden;box-shadow:0 4px 18px #0001;position:relative}.pic{height:260px;background:#e7e7e7;display:flex;align-items:center;justify-content:center;font-size:90px;cursor:pointer}.fav{position:absolute;right:10px;top:10px;border:0;border-radius:50%;width:38px;height:38px;background:#fff;cursor:pointer;font-size:19px}.info{padding:16px}.tag{font-size:12px;color:#777;text-transform:uppercase}.info h3{margin:7px 0}.price{font-size:20px;font-weight:900;margin:10px 0}.old{text-decoration:line-through;color:#888;font-size:14px;margin-left:7px}.add{width:100%;padding:12px;background:#111;color:#fff;border:0;border-radius:9px;font-weight:bold;cursor:pointer}
+.panel{background:#fff;margin:0 5% 45px;padding:22px;border-radius:15px}.panel input,.panel select{padding:11px;margin:5px;border:1px solid #ccc;border-radius:8px}.panel button{padding:11px 15px;border:0;background:#111;color:#fff;border-radius:8px;cursor:pointer}.adminitem{padding:10px 0;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:10px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:30;align-items:center;justify-content:center;padding:20px}.box{background:white;border-radius:16px;max-width:520px;width:100%;padding:24px;max-height:90vh;overflow:auto}.close{float:right;border:0;background:#eee;border-radius:50%;width:32px;height:32px;cursor:pointer}.sizes{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.sizes button{padding:10px 15px;border:1px solid #aaa;background:white;border-radius:7px;cursor:pointer}.sizes button.selected{background:#111;color:#fff}
+.cartrow{display:flex;justify-content:space-between;border-bottom:1px solid #ddd;padding:12px 0}.checkout{width:100%;padding:13px;background:#111;color:#fff;border:0;border-radius:8px;margin-top:15px;font-weight:bold}
+footer{background:#111;color:#fff;text-align:center;padding:30px}
+@media(max-width:600px){.hero h1{font-size:36px}.pic{height:220px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">D STYLE</div>
+<div class="actions"><button class="iconbtn" onclick="openCart()">🛒 <span id="count">0</span></button><button class="iconbtn" onclick="document.getElementById('admin').scrollIntoView()">⚙️</button></div>
+</header>
+
+<section class="hero"><h1>YOUR STYLE. YOUR RULES.</h1><p>Minimal • Streetwear • D Style</p></section>
+
+<div class="controls">
+<input id="search" placeholder="🔎 Ürün ara..." oninput="render()">
+<select id="filter" onchange="render()"><option value="">Tüm kategoriler</option><option>Tişört</option><option>Sweatshirt</option><option>Pantolon</option><option>Aksesuar</option></select>
+</div>
+
+<div class="grid" id="products"></div>
+
+<section class="panel" id="admin">
+<h2>⚙️ Ürün Yönetimi</h2>
+<p>Demo yönetim paneli — eklediğin ürünler bu tarayıcıda saklanır.</p>
+<input id="pn" placeholder="Ürün adı">
+<input id="pp" type="number" placeholder="Fiyat ₺">
+<input id="po" type="number" placeholder="Eski fiyat (opsiyonel)">
+<select id="pc"><option>Tişört</option><option>Sweatshirt</option><option>Pantolon</option><option>Aksesuar</option></select>
+<input id="pe" placeholder="Emoji / görsel simgesi" value="👕">
+<button onclick="addProduct()">+ Ürün Ekle</button>
+<div id="adminList"></div>
+</section>
+
+<footer>© 2026 D STYLE — Demo mağaza</footer>
+
+<div class="modal" id="productModal"><div class="box"><button class="close" onclick="closeModal()">×</button><div id="productDetail"></div></div></div>
+<div class="modal" id="cartModal"><div class="box"><button class="close" onclick="closeCart()">×</button><h2>🛒 Sepetim</h2><div id="cartList"></div><h3 id="total"></h3><button class="checkout" onclick="alert('Demo: Gerçek ödeme sistemi henüz bağlanmadı.')">Siparişi Tamamla</button></div></div>
+
+<script>
+let products=JSON.parse(localStorage.getItem("dstyle_products_v2"))||[
+{id:1,name:"Oversize Black T-Shirt",price:499,old:0,cat:"Tişört",emoji:"👕",sizes:["S","M","L","XL"]},
+{id:2,name:"D Style Heavy Hoodie",price:899,old:1099,cat:"Sweatshirt",emoji:"🧥",sizes:["S","M","L","XL"]},
+{id:3,name:"Street Cargo Pantolon",price:1099,old:0,cat:"Pantolon",emoji:"👖",sizes:["S","M","L","XL"]},
+{id:4,name:"D Style Cap",price:349,old:0,cat:"Aksesuar",emoji:"🧢",sizes:["Standart"]}
+];
+let cart=JSON.parse(localStorage.getItem("dstyle_cart_v2"))||[];
+let favs=JSON.parse(localStorage.getItem("dstyle_favs"))||[];
+
+function save(){localStorage.setItem("dstyle_products_v2",JSON.stringify(products));localStorage.setItem("dstyle_cart_v2",JSON.stringify(cart));localStorage.setItem("dstyle_favs",JSON.stringify(favs))}
+function render(){
+let q=document.getElementById("search").value.toLowerCase(),f=document.getElementById("filter").value;
+let list=products.filter(p=>(!f||p.cat===f)&&p.name.toLowerCase().includes(q));
+document.getElementById("products").innerHTML=list.map(p=>`
+<div class="card">
+<button class="fav" onclick="toggleFav(${p.id})">${favs.includes(p.id)?"♥":"♡"}</button>
+<div class="pic" onclick="openProduct(${p.id})">${p.emoji}</div>
+<div class="info"><div class="tag">${p.cat}</div><h3>${p.name}</h3>
+<div class="price">${p.price.toLocaleString("tr-TR")} ₺ ${p.old?`<span class="old">${p.old.toLocaleString("tr-TR")} ₺</span>`:""}</div>
+<button class="add" onclick="openProduct(${p.id})">Ürünü İncele</button></div></div>`).join("");
+document.getElementById("count").textContent=cart.length;
+document.getElementById("adminList").innerHTML=products.map(p=>`<div class="adminitem"><span>${p.name} — ${p.price} ₺</span><button onclick="delProduct(${p.id})">Sil</button></div>`).join("");
+}
+function openProduct(id){
+let p=products.find(x=>x.id===id),selected=p.sizes[0];
+document.getElementById("productDetail").innerHTML=`
+<div style="text-align:center;font-size:100px;background:#eee;border-radius:12px;padding:20px">${p.emoji}</div>
+<div class="tag">${p.cat}</div><h2>${p.name}</h2><div class="price">${p.price.toLocaleString("tr-TR")} ₺</div>
+<p>Premium D Style streetwear ürünü. Bedenini seçip sepete ekleyebilirsin.</p>
+<b>Beden:</b><div class="sizes">${p.sizes.map(s=>`<button id="size-${s}" onclick="selectSize('${s}')">${s}</button>`).join("")}</div>
+<button class="add" onclick="addCart(${p.id},selected)">Sepete Ekle</button>`;
+document.getElementById("productModal").style.display="flex";window.selected=selected;selectSize(selected);
+}
+function selectSize(s){window.selected=s;document.querySelectorAll(".sizes button").forEach(b=>b.classList.toggle("selected",b.textContent===s))}
+function closeModal(){document.getElementById("productModal").style.display="none"}
+function addCart(id,size){let p=products.find(x=>x.id===id);cart.push({...p,size});save();render();closeModal();alert("Sepete eklendi!")}
+function toggleFav(id){favs.includes(id)?favs=favs.filter(x=>x!==id):favs.push(id);save();render()}
+function openCart(){
+let total=cart.reduce((s,p)=>s+p.price,0);
+document.getElementById("cartList").innerHTML=cart.length?cart.map((p,i)=>`<div class="cartrow"><span>${p.emoji} ${p.name}<br><small>Beden: ${p.size}</small></span><span>${p.price} ₺ <button onclick="removeCart(${i})">×</button></span></div>`).join(""):"<p>Sepetin boş.</p>";
+document.getElementById("total").textContent="Toplam: "+total.toLocaleString("tr-TR")+" ₺";
+document.getElementById("cartModal").style.display="flex";
+}
+function closeCart(){document.getElementById("cartModal").style.display="none"}
+function removeCart(i){cart.splice(i,1);save();render();openCart()}
+function addProduct(){
+let n=document.getElementById("pn").value.trim(),p=Number(document.getElementById("pp").value),o=Number(document.getElementById("po").value)||0,c=document.getElementById("pc").value,e=document.getElementById("pe").value||"👕";
+if(!n||!p)return alert("Ürün adı ve fiyat gerekli.");
+products.push({id:Date.now(),name:n,price:p,old:o,cat:c,emoji:e,sizes:["S","M","L","XL"]});save();render();
+document.getElementById("pn").value="";document.getElementById("pp").value="";document.getElementById("po").value="";
+}
+function delProduct(id){products=products.filter(p=>p.id!==id);save();render()}
+render();
+</script>
+</body>
+</html>
